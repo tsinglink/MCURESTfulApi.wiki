@@ -1,3 +1,30 @@
+# **Q2HTTP简介**
+<!-- TOC -->
+- [Q2HTTP简介](#Q2HTTP简介)
+    - [实现背景](#实现背景)
+    - [系统结构](#系统结构)
+    - [事件接收](#事件接收)
+        - [特点](#特点)     
+    - [token与cookie](#token与cookie)
+    - [接口响应码](#接口响应码)
+    - [相关接口](#相关接口)
+        - [登录](#登录)
+        - [获取设备列表](#获取设备列表)
+        - [获取设备视频列表(单个设备)](#获取设备视频列表(单个设备))
+        - [获取设备视频列表(多个设备)](#获取设备视频列表(多个设备))
+        - [请求音视频token(即StartStream)](#请求音视频token(即StartStream))
+        - [查询前端录像](#查询前端录像)
+        - [查询云录像云抓拍](#查询云录像云抓拍)
+        - [万能接口](#万能接口)
+    - [接收事件](#接收事件)
+    - [TRY IT](#TRY-IT)
+    - [应用](#应用)
+    - [接口添加规范](#接口添加规范)
+        - [接口名与路径](#接口名与路径)
+        - [接口参数](#接口参数)
+        - [接口方法](#接口方法)    
+<!-- /TOC -->
+
 
 Q2HTTP是基于Node.js开发的,将iCVS协议转换为HTTP(s)协议的一个程序.
 ### 实现背景
@@ -10,7 +37,7 @@ Q2HTTP是基于Node.js开发的,将iCVS协议转换为HTTP(s)协议的一个程�
 Q2HTTP可以将ICVS协议转换为HTTP(s)协议+WebSocket(s)的协议.便可以解决以上问题;
 
 
-#### 系统结构
+### 系统结构
 
 ```
 sequenceDiagram
@@ -24,7 +51,7 @@ ICVS->>Q2HTTP:响应
 Q2HTTP->>客户端\浏览器:响应
 
 ```
-#### 事件接收
+### 事件接收
 ```
 sequenceDiagram
 客户端\浏览器->>Q2HTTP:通过WebSocket建立长连接
@@ -42,7 +69,7 @@ Q2HTTP->>客户端\浏览器:通过WebSocket发送事件
 - 与ICVS平台是一对多的关系,也就是说一个Q2HTTP可以连接多个ICVS平台.
 
 
-#### token与cookie
+### token与cookie
 Q2HTTP接口需要验证.
 
 调用接口之前,首先需要进行登录.登录成功后,服务器会生成本次会话的session,后续请求时,根据session来认证.这要求客户端需提供cookie给服务器.
@@ -59,14 +86,14 @@ curl --cookie "connect.sid=xxxxxxx;" "http://127.0.0.1:3000/icvs2/C_CAS_QueryPUI
 curl "http://127.0.0.1:3000/icvs2/C_CAS_QueryPUIDSets?offset=100&count=2&token=xxxxxxx"
 ```
 
-#### 接口响应码:
+### 接口响应码:
 服务器给客户端响应中,可能会有个errcode字段,表示结果.
 
 - 当没有errcode字段,或者该字段为0时,表示响应成功.
 - 当errcode字段不为0,表示响应失败.一般而言会返回icvs错误码,比如2010,表示路由失败;
 
-#### 相关接口:
-##### 登录
+### 相关接口:
+#### 登录
 ```
 POST    /icvs2/login
 内容:
@@ -82,7 +109,7 @@ curl -X POST -d "address=IP&port=PORT&user=USER&password=PASSWORD&epid=EPID" htt
 {"errcode":-306,"msg":"GetConnectStatus error:-306"}
 ```
 
-##### 获取设备列表
+#### 获取设备列表
 ```
 GET /icvs2/CAS/C_CAS_QueryPUIDSets?offset=0&count=3 // offset/count表示偏移和要获取的总个数.
 参数:
@@ -94,7 +121,7 @@ count?200  返回的最大数量,默认为200;
 curl --cookie "connect.sid=s%3AxMy3Ezzy9cARjwiVpWGKVytG2cwgWFEA.rF7n8SL%2FKZ8xWIwdcRqCr%2BWh8RuQySQDzFqyKq6WGXs;" "http://127.0.0.1:3000/icvs2/C_CAS_QueryPUIDSets?offset=100&count=2"
 [{"AllowFlag":"1","Longitude":"","Latitude":"","Remark":"","Name":"","Description":"","Enable":"1","OnlineFlag":"0","Model":"TSC610-C-1H","Type":"ENC","ProducerID":"00008","HardType":"","HardwareVersion":"V1.0.0.0.0.0.6.13-1.1","SoftwareVersion":"v2.0.18.0317","DeviceID":"","$t":"201115200536871567"},{"AllowFlag":"1","Longitude":"","Latitude":"","Remark":"","Name":"8F010017EABA1CE3","Description":"","Enable":"1","OnlineFlag":"0","Model":"TSC610-A-1H","Type":"ENC","ProducerID":"00001","HardType":"","HardwareVersion":"V1.0.0.0.0.0.6.13-1.1","SoftwareVersion":"v2.0.18.0317","DeviceID":"8F010017EABA1CE3","$t":"201373222555428682"}]
 ```
-##### 获取设备视频列表(单个设备)
+#### 获取设备视频列表(单个设备)
 ```
 GET /icvs2/CAS/C_CAS_QueryPUIDRes
 参数:
@@ -104,7 +131,7 @@ puid 设备的puid,String;
 curl  --cookie " connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" "127.0.0.1:1854/icvs2/C_CAS_QueryPUIDRes?puid=201115203658744207"
 [{"Type":"IV","Idx":"0","Name":"名字","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"IA","Idx":"0","Name":"AudioIn1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"OA","Idx":"0","Name":"AudioTalk1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"PTZ","Idx":"0","Name":"PTZ1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"WIFI","Idx":"0","Name":"WiFi1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"SG","Idx":"0","Name":"Storager1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"ST","Idx":"0","Name":"名字","Description":"","Enable":"1","Usable":"1","Remark":""}]
 ```
-##### 获取设备视频列表(多个设备)
+#### 获取设备视频列表(多个设备)
 ```
 POST /icvs2/CAS/C_CAS_QueryPUIDRes
 参数:
@@ -114,7 +141,7 @@ puid 设备的puid数组,Array;
 curl --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" -X POST -d "puid=201115203658744207&puid=201115203490712207" "127.0.0.1:1854/icvs2/C_CAS_QueryPUIDRes"
 [{"PUID":"201115203658744207","AllowFlag":"1","OnlineFlag":"1","Res":[{"Type":"IV","Idx":"0","Name":"名字","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"IA","Idx":"0","Name":"AudioIn1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"OA","Idx":"0","Name":"AudioTalk1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"PTZ","Idx":"0","Name":"PTZ1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"WIFI","Idx":"0","Name":"WiFi1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"SG","Idx":"0","Name":"Storager1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"ST","Idx":"0","Name":"名字","Description":"","Enable":"1","Usable":"1","Remark":""}]}...]
 ```
-##### 请求音视频token(即StartStream)
+#### 请求音视频token(即StartStream)
 ```
 GET /icvs2/SCHEDULER/C_SCHEDULER_StartStream?puid=8F1112895453B1D0&idx=
 参数:
@@ -128,7 +155,7 @@ curl "http://127.0.0.1:3000/icvs2/token?puid=201115203490712207" --cookie "conne
 {"IP":"36.7.154.19","Port":"9919","Token":"92085","ExProto":{"Name":"RTSP","URL":""}}
 ```
 
-##### 查询前端录像
+#### 查询前端录像
 ```
 GET /icvs2/SG/C_SG_QueryRecordFiles
 参数:
@@ -141,7 +168,7 @@ end   查询结束时间
 curl "http://127.0.0.1:3000/icvs2/record_file?puid=201115203490712207&begin=1525409300&end=1525429300" --cookie "connect.sid=s%3AINWlMjsWLhin-cSnlOwmlK4AjEqKfusB.WMJIJot%2Bk6XhifChY%2FC1bx5YyGszxDdmbGgk9bGifUQ;"
 [{"Name":"20180504122705_38C6.tav","Path":"/tmpfs/disks/disk0/Record/0000/20180504/","Size":"154874262","Begin":"1525408025","End":"1525409827","Reason":"Schedule"}]
 ```
-##### 查询云录像云抓拍
+#### 查询云录像云抓拍
 ```
 参数:
 GET /icvs2/CSS/C_CSS_QueryStorageFiles
@@ -155,7 +182,7 @@ type 获取资源类型,0为录像,1为抓拍
 curl "http://127.0.0.1:3000/icvs2/C_CSS_QueryStorageFiles?puid=201115203490712207&begin=1531152000&end=1531238399" --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" 
 {"Type":"ST","Idx":"0","OptID":"C_CSS_QueryStorageFiles","Error":"0","Param":{"File":{"PUID":"201115203490712207","ResIdx":"0","Name":"20180710155249_0A5E.tav","Path":"C:/StoragePath/RECORD/201115203490712207/00/20180710/","Size":"442508","Begin":"1531209169","End":"1531209175","ID":"013000100000000001","Reason":"Manual"}}}
 ```
-##### 万能接口
+#### 万能接口
 ```
 POST    /icvs/RawRequest
 参数:
@@ -183,7 +210,7 @@ curl -X POST -d "xml=<M Type=\"CusReq\"> <C Type=\"C\" OptID=\"C_CAS_QueryPUIDRe
 </M>
 ```
 
-#### 接收事件
+### 接收事件
 在调用Login成功后, 通过WebSocket来接收事件.WebSocket建立连接时,系统同时需要验证session,所以也需要带着Cookie信息.
 代码如下所示.
 
@@ -212,23 +239,23 @@ ws.on('ping',()=>{
 })
 ```
 
-#### TRY IT
+### TRY IT
 ```
 https://icvs.icarebb.com
 ```
 
-#### 应用
+### 应用
 可实现WEBAPP MCU,小程序MCU等功能.还有各种SDK的封装.
 
-#### 接口添加规范
+### 接口添加规范
 为统一标准,定义如下的接口规范,添加接口时需要遵循该规范.
 
-##### 接口名与路径
+#### 接口名与路径
 
 - 接口名称为ICVS协议中的OptID字段;比如`C_CSS_QueryStorageFiles`
 - 接口路径为/icvs2/XXX/YYY,其中XXX为OptID中的第二部分(即icvs协议里的网元类型),YYY为接口名称.比如:`icvs2/CSS/C_CSS_QueryStorageFiles`
 
-##### 接口参数
+#### 接口参数
 
 - 参数中有用到puid的,使用puid字段;
 - 参数中有用到resIdx的,使用idx字段,如果没有该字段,那默认值为0;
@@ -242,7 +269,7 @@ https://icvs.icarebb.com
 ```
 
 
-##### 接口方法
+#### 接口方法
 
 - 查询时使用GET.比如查询云录像:`GET /icvs2/CSS/C_CSS_QueryStorageFiles`,查询PUID列表:`GET /icvs2/CAS/C_CAS_QueryPUIDSets`
 - 查询时,如果参数包含数组,使用POST 比如查询某些设备下面的资源`POST /icvs2/CAS/C_CAS_QueryPUIDRes`
