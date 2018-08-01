@@ -15,7 +15,11 @@
         - [请求音视频token(即StartStream)](#请求音视频token即startstream)
         - [查询前端录像](#查询前端录像)
         - [查询云录像云抓拍](#查询云录像云抓拍)
-        - [万能接口](#万能接口)
+        - [旋转云台](#旋转云台)
+        - [缩放图像](#缩放图像)
+        - [调整焦点](#调整焦点)
+        - [调整焦点](#调整焦点)
+        - [前往最原始预置位](#前往最原始预置位)
     - [接收事件](#接收事件)
     - [TRY IT](#try-it)
     - [应用](#应用)
@@ -58,7 +62,6 @@ sequenceDiagram
 ICVS->>Q2HTTP:通过MC发送事件
 Q2HTTP->>客户端\浏览器:通过WebSocket发送事件
 ```
-
 #### 特点
 - 安全性.Q2HTTP可以部署在HTTPS+WSS服务器.保证了安全性.
 - 非阻塞,单线程,避免了多线程容易导致的资源占用和各种不稳定因素.同时能保证较大规模的并发.
@@ -118,7 +121,7 @@ count?200  返回的最大数量,默认为200;
 ```
 ```
 // 注意,非登录接口需要带上cookie
-curl --cookie "connect.sid=s%3AxMy3Ezzy9cARjwiVpWGKVytG2cwgWFEA.rF7n8SL%2FKZ8xWIwdcRqCr%2BWh8RuQySQDzFqyKq6WGXs;" "http://127.0.0.1:3000/icvs2/C_CAS_QueryPUIDSets?offset=100&count=2"
+curl --cookie "connect.sid=s%3AxMy3Ezzy9cARjwiVpWGKVytG2cwgWFEA.rF7n8SL%2FKZ8xWIwdcRqCr%2BWh8RuQySQDzFqyKq6WGXs;" "http://127.0.0.1:3000/icvs2/CAS/C_CAS_QueryPUIDSets?offset=100&count=2"
 [{"AllowFlag":"1","Longitude":"","Latitude":"","Remark":"","Name":"","Description":"","Enable":"1","OnlineFlag":"0","Model":"TSC610-C-1H","Type":"ENC","ProducerID":"00008","HardType":"","HardwareVersion":"V1.0.0.0.0.0.6.13-1.1","SoftwareVersion":"v2.0.18.0317","DeviceID":"","$t":"201115200536871567"},{"AllowFlag":"1","Longitude":"","Latitude":"","Remark":"","Name":"8F010017EABA1CE3","Description":"","Enable":"1","OnlineFlag":"0","Model":"TSC610-A-1H","Type":"ENC","ProducerID":"00001","HardType":"","HardwareVersion":"V1.0.0.0.0.0.6.13-1.1","SoftwareVersion":"v2.0.18.0317","DeviceID":"8F010017EABA1CE3","$t":"201373222555428682"}]
 ```
 #### 获取设备视频列表(单个设备)
@@ -128,7 +131,7 @@ GET /icvs2/CAS/C_CAS_QueryPUIDRes
 puid 设备的puid,String;
 ```
 ```
-curl  --cookie " connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" "127.0.0.1:1854/icvs2/C_CAS_QueryPUIDRes?puid=201115203658744207"
+curl  --cookie " connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" "127.0.0.1:1854/icvs2/CAS/C_CAS_QueryPUIDRes?puid=201115203658744207"
 [{"Type":"IV","Idx":"0","Name":"名字","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"IA","Idx":"0","Name":"AudioIn1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"OA","Idx":"0","Name":"AudioTalk1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"PTZ","Idx":"0","Name":"PTZ1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"WIFI","Idx":"0","Name":"WiFi1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"SG","Idx":"0","Name":"Storager1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"ST","Idx":"0","Name":"名字","Description":"","Enable":"1","Usable":"1","Remark":""}]
 ```
 #### 获取设备视频列表(多个设备)
@@ -138,7 +141,7 @@ POST /icvs2/CAS/C_CAS_QueryPUIDRes
 puid 设备的puid数组,Array;
 ```
 ```
-curl --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" -X POST -d "puid=201115203658744207&puid=201115203490712207" "127.0.0.1:1854/icvs2/C_CAS_QueryPUIDRes"
+curl --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" -X POST -d "puid=201115203658744207&puid=201115203490712207" "127.0.0.1:1854/icvs2/CAS/C_CAS_QueryPUIDRes"
 [{"PUID":"201115203658744207","AllowFlag":"1","OnlineFlag":"1","Res":[{"Type":"IV","Idx":"0","Name":"名字","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"IA","Idx":"0","Name":"AudioIn1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"OA","Idx":"0","Name":"AudioTalk1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"PTZ","Idx":"0","Name":"PTZ1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"WIFI","Idx":"0","Name":"WiFi1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"SG","Idx":"0","Name":"Storager1","Description":"","Enable":"1","Usable":"1","Remark":""},{"Type":"ST","Idx":"0","Name":"名字","Description":"","Enable":"1","Usable":"1","Remark":""}]}...]
 ```
 #### 请求音视频token(即StartStream)
@@ -151,7 +154,7 @@ stream?0,   流的ID,默认为0;
 resType?"IV",   资源类型,默认为"IV"
 ```
 ```
-curl "http://127.0.0.1:3000/icvs2/token?puid=201115203490712207" --cookie "connect.sid=s%3AxMy3Ezzy9cARjwiVpWGKVytG2cwgWFEA.rF7n8SL%2FKZ8xWIwdcRqCr%2BWh8RuQySQDzFqyKq6WGXs;"
+curl "http://127.0.0.1:3000/icvs2/SCHEDULER/C_SCHEDULER_StartStream?puid=201115203490712207" --cookie "connect.sid=s%3AxMy3Ezzy9cARjwiVpWGKVytG2cwgWFEA.rF7n8SL%2FKZ8xWIwdcRqCr%2BWh8RuQySQDzFqyKq6WGXs;"
 {"IP":"36.7.154.19","Port":"9919","Token":"92085","ExProto":{"Name":"RTSP","URL":""}}
 ```
 
@@ -165,7 +168,7 @@ begin   查询起始时间;
 end   查询结束时间
 ```
 ```
-curl "http://127.0.0.1:3000/icvs2/record_file?puid=201115203490712207&begin=1525409300&end=1525429300" --cookie "connect.sid=s%3AINWlMjsWLhin-cSnlOwmlK4AjEqKfusB.WMJIJot%2Bk6XhifChY%2FC1bx5YyGszxDdmbGgk9bGifUQ;"
+curl "http://127.0.0.1:3000/icvs2/SG/record_file?puid=201115203490712207&begin=1525409300&end=1525429300" --cookie "connect.sid=s%3AINWlMjsWLhin-cSnlOwmlK4AjEqKfusB.WMJIJot%2Bk6XhifChY%2FC1bx5YyGszxDdmbGgk9bGifUQ;"
 [{"Name":"20180504122705_38C6.tav","Path":"/tmpfs/disks/disk0/Record/0000/20180504/","Size":"154874262","Begin":"1525408025","End":"1525409827","Reason":"Schedule"}]
 ```
 #### 查询云录像云抓拍
@@ -179,8 +182,51 @@ end  查询结束时间;
 type 获取资源类型,0为录像,1为抓拍
 ```
 ```
-curl "http://127.0.0.1:3000/icvs2/C_CSS_QueryStorageFiles?puid=201115203490712207&begin=1531152000&end=1531238399" --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" 
+curl "http://127.0.0.1:3000/icvs2/CSS/C_CSS_QueryStorageFiles?puid=201115203490712207&begin=1531152000&end=1531238399" --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" 
 {"Type":"ST","Idx":"0","OptID":"C_CSS_QueryStorageFiles","Error":"0","Param":{"File":{"PUID":"201115203490712207","ResIdx":"0","Name":"20180710155249_0A5E.tav","Path":"C:/StoragePath/RECORD/201115203490712207/00/20180710/","Size":"442508","Begin":"1531209169","End":"1531209175","ID":"013000100000000001","Reason":"Manual"}}}
+```
+#### 旋转云台
+```
+参数:
+POST /icvs2/PTZ/C_PTZ_Turn
+puid 设备的puid;
+index?0 资源索引,默认为0;
+motion 云台旋转方向,left/right/up/down/,0为停止旋转;
+```
+```
+curl --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" -X POST -d "puid=201115203658744207&idx=0&motion=right" "127.0.0.1:1854/icvs2/PTZ/C_PTZ_Turn"
+```
+#### 缩放图像
+```
+参数:
+POST /icvs2/PTZ/C_PTZ_ZoomPicture
+puid 设备的puid;
+index?0 资源索引,默认为0;
+motion 调整图像,1为放大图像,2为缩小图像,0为停止缩放;
+```
+```
+curl --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" -X POST -d "puid=201115203658744207&idx=0&motion=1" "127.0.0.1:1854/icvs2/PTZ/C_PTZ_ZoomPicture"
+```
+#### 调整焦点
+```
+参数:
+POST /icvs2/PTZ/C_PTZ_MakeFocus
+puid 设备的puid;
+index?0 资源索引,默认为0;
+motion 焦点调整,1为推远焦点,2为拉近焦点,0为停止调整;
+```
+```
+curl --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" -X POST -d "puid=201115203658744207&idx=0&motion=1" "127.0.0.1:1854/icvs2/PTZ/C_PTZ_MakeFocus"
+```
+#### 前往最原始预置位
+```
+参数:
+POST /icvs2/PTZ/C_PTZ_GotoOriginalPresetPos
+puid 设备的puid;
+index?0 资源索引,默认为0;
+```
+```
+curl --cookie "connect.sid=s%3A123456.eJBZSf%2FTFym9aikGpSlPKClxR9UxkE5c0Ribn6bMvEM; Path=/; HttpOnly" -X POST -d "puid=201115203658744207&idx=0" "127.0.0.1:1854/icvs2/PTZ/C_PTZ_GotoOriginalPresetPos"
 ```
 #### 万能接口
 ```
